@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luminary Essence — For Mentors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold:        #c9a84c;
+      --gold-light:  #e8cf8a;
+      --gold-dim:    rgba(201,168,76,0.15);
+      --gold-border: rgba(201,168,76,0.25);
+      --ink:         #0a0906;
+      --paper:       #0f0d0a;
+      --paper-2:     #141209;
+      --text:        #d4c9b0;
+      --text-dim:    #7a6f5c;
+      --serif:       'Cormorant Garamond', Georgia, serif;
+      --display:     'Cinzel', serif;
+      --mono:        'DM Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--ink);
+      color: var(--text);
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.75;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 40px;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 40%, rgba(201,168,76,0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 60%);
+    }
+
+    .hero-ornament {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      opacity: 0.6;
+      text-transform: uppercase;
+      margin-bottom: 48px;
+      animation: fadeUp 1s ease both;
+    }
+
+    .hero-title {
+      font-family: var(--display);
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--gold-light);
+      line-height: 1.1;
+      margin-bottom: 24px;
+      animation: fadeUp 1s 0.15s ease both;
+    }
+
+    .hero-title em {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 300;
+      color: var(--text);
+      display: block;
+      font-size: 0.55em;
+      letter-spacing: 0.05em;
+      margin-top: 8px;
+    }
+
+    .hero-line {
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 32px auto;
+      animation: fadeUp 1s 0.3s ease both;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      font-weight: 300;
+      color: var(--text);
+      max-width: 640px;
+      font-style: italic;
+      animation: fadeUp 1s 0.45s ease both;
+      line-height: 1.8;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      animation: fadeUp 1s 0.8s ease both;
+      cursor: pointer;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-decoration: none;
+    }
+
+    .hero-scroll::after {
+      content: '';
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, var(--gold-border), transparent);
+      animation: pulse 2s ease infinite;
+    }
+
+    /* ── MAIN CONTENT ── */
+    .content {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 80px 40px 120px;
+    }
+
+    /* ── SECTION HEADERS ── */
+    .section-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 48px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .section-label::before,
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--gold-border);
+    }
+
+    /* ── PULL QUOTE ── */
+    .pull-quote {
+      font-family: var(--serif);
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-style: italic;
+      font-weight: 300;
+      color: var(--gold-light);
+      text-align: center;
+      padding: 64px 0;
+      line-height: 1.5;
+      position: relative;
+    }
+
+    .pull-quote::before {
+      content: '\201C';
+      font-size: 6rem;
+      line-height: 0;
+      color: var(--gold);
+      opacity: 0.3;
+      position: absolute;
+      top: 80px;
+      left: -20px;
+      font-family: Georgia, serif;
+    }
+
+    /* ── FAQ ITEMS ── */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 16px;
+    }
+
+    .faq-item {
+      border-top: 1px solid var(--gold-border);
+      padding: 0;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .faq-item.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .faq-item:last-child {
+      border-bottom: 1px solid var(--gold-border);
+    }
+
+    .faq-question {
+      width: 100%;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 28px 0;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .faq-question-text {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--gold-light);
+      transition: color 0.2s ease;
+    }
+
+    .faq-item.open .faq-question-text {
+      color: var(--gold);
+    }
+
+    .faq-icon {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      position: relative;
+      margin-top: 4px;
+    }
+
+    .faq-icon::before,
+    .faq-icon::after {
+      content: '';
+      position: absolute;
+      background: var(--gold);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .faq-icon::before {
+      width: 12px; height: 1px;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .faq-icon::after {
+      width: 1px; height: 12px;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .faq-item.open .faq-icon::after {
+      transform: translate(-50%, -50%) rotate(90deg);
+      opacity: 0;
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 600px;
+    }
+
+    .faq-answer-inner {
+      padding-bottom: 32px;
+      color: var(--text);
+      font-size: 1.05rem;
+      line-height: 1.85;
+      font-weight: 300;
+    }
+
+    .faq-answer-inner strong {
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    .faq-answer-inner em {
+      color: var(--text);
+      font-style: italic;
+    }
+
+    /* ── VALUE CARDS ── */
+    .value-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2px;
+      margin: 48px 0;
+    }
+
+    .value-card {
+      background: var(--paper-2);
+      padding: 36px 28px;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .value-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .value-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    .value-number {
+      font-family: var(--display);
+      font-size: 2.5rem;
+      color: var(--gold);
+      opacity: 0.2;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .value-title {
+      font-family: var(--display);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .value-body {
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ── CLOSING CTA ── */
+    .cta {
+      text-align: center;
+      padding: 80px 0 0;
+      border-top: 1px solid var(--gold-border);
+      margin-top: 80px;
+    }
+
+    .cta-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .cta-title {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-style: italic;
+      font-weight: 300;
+      color: var(--gold-light);
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+
+    .cta-body {
+      font-size: 1rem;
+      color: var(--text-dim);
+      max-width: 520px;
+      margin: 0 auto 40px;
+      line-height: 1.75;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      padding: 14px 40px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      background: none;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .cta-btn:hover {
+      background: var(--gold-dim);
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      text-align: center;
+      padding: 48px 40px;
+      border-top: 1px solid rgba(201,168,76,0.1);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .content { padding: 60px 24px 80px; }
+      .pull-quote::before { display: none; }
+      .value-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-ornament">✦ &nbsp; Luminary Essence &nbsp; ✦</div>
+  <h1 class="hero-title">
+    Your Knowledge<br>Deserves to Outlast You
+    <em>A guide for mentors and experts</em>
+  </h1>
+  <div class="hero-line"></div>
+  <p class="hero-lead">
+    Fifteen minutes. Ten questions. A lifetime of expertise preserved — in your own voice, in your own words, for the people who need it most.
+  </p>
+  <a class="hero-scroll" href="#content">scroll</a>
+</section>
+
+<!-- ── MAIN ── -->
+<main class="content" id="content">
+
+  <!-- Value proposition cards -->
+  <div class="section-label">Why it matters</div>
+
+  <div class="value-grid">
+    <div class="value-card">
+      <div class="value-number">I</div>
+      <div class="value-title">Preserve What Can't Be Googled</div>
+      <div class="value-body">The instincts, shortcuts, and mental models that took you decades to develop exist nowhere else. Only in you.</div>
+    </div>
+    <div class="value-card">
+      <div class="value-number">II</div>
+      <div class="value-title">Speak Once, Reach Many</div>
+      <div class="value-body">Your knowledge portrait becomes a living resource — available to students, colleagues, and successors whenever they need guidance.</div>
+    </div>
+    <div class="value-card">
+      <div class="value-number">III</div>
+      <div class="value-title">Deepen Over Time</div>
+      <div class="value-body">Every session adds a new layer. What begins as a portrait becomes an archive — a second brain that grows with every conversation.</div>
+    </div>
+  </div>
+
+  <!-- Pull quote -->
+  <div class="pull-quote">
+    The most valuable things you know are the things you've never had time to write down.
+  </div>
+
+  <!-- FAQ -->
+  <div class="section-label">Common questions</div>
+
+  <div class="faq-list">
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggle(this)">
+        <span class="faq-question-text">Why would I spend 15 minutes answering questions?</span>
+        <span class="faq-icon"></span>
+      </button>
+      <div class="faq-answer">
+        <div class="faq-answer-inner">
+          Because the people who will benefit most from your expertise may never get a seat across the table from you. Luminary Essence is not a survey — it's a structured conversation designed to draw out the knowledge that is genuinely rare: the patterns you see that others miss, the mistakes you've learned not to make, the instincts you've developed over years that feel obvious to you but are invisible to everyone else.
+          <br><br>
+          Fifteen minutes is enough to surface something meaningful. Most participants report that the process itself is clarifying — it makes explicit things they have always known but never articulated.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggle(this)">
+        <span class="faq-question-text">What do I actually gain from participating?</span>
+        <span class="faq-icon"></span>
+      </button>
+      <div class="faq-answer">
+        <div class="faq-answer-inner">
+          Three things, immediately:
+          <br><br>
+          <strong>Clarity.</strong> The act of answering thoughtful questions about your own expertise tends to sharpen how you think about it. Many experts describe an "aha" quality to the session — realizing something they knew but hadn't named.
+          <br><br>
+          <strong>A knowledge portrait.</strong> At the end of the session, Luminary generates a structured summary of your core beliefs, mental models, and tacit wisdom. Many find this useful as a foundation for writing, teaching, or onboarding.
+          <br><br>
+          <strong>Legacy.</strong> Your portrait becomes accessible to students and mentees who can query it conversationally — getting guidance in your voice, at any hour, even when you're not available.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggle(this)">
+        <span class="faq-question-text">Should my answers be long or short?</span>
+        <span class="faq-icon"></span>
+      </button>
+      <div class="faq-answer">
+        <div class="faq-answer-inner">
+          <strong>Short to medium — and specific.</strong> The most valuable responses are concrete and personal, not comprehensive and general. A single vivid example or decisive opinion is worth more than a thorough overview.
+          <br><br>
+          Think of this as a conversation with a thoughtful colleague, not a lecture or a written essay. Resist the instinct to qualify or hedge. If a question surfaces an instinct, trust it. The interviewer will follow up if more depth is needed.
+          <br><br>
+          <em>What to avoid:</em> long preambles, exhaustive lists, and answers that cover every angle. What you've learned to prioritize is more interesting than what you've learned to cover.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggle(this)">
+        <span class="faq-question-text">What is the optimal length for a response?</span>
+        <span class="faq-icon"></span>
+      </button>
+      <div class="faq-answer">
+        <div class="faq-answer-inner">
+          Two to five sentences is ideal for most questions. That's long enough to be substantive, short enough to stay focused.
+          <br><br>
+          If a question unlocks something significant — a story, a framework, a hard-won lesson — let it run longer. Quality matters more than brevity. But if you find yourself writing a paragraph that could be a sentence, cut it down. The discipline of being concise often produces the most memorable answers.
+          <br><br>
+          <em>A useful test:</em> would you say it this way if you were talking? If not, simplify.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggle(this)">
+        <span class="faq-question-text">How many questions will I be asked?</span>
+        <span class="faq-icon"></span>
+      </button>
+      <div class="faq-answer">
+        <div class="faq-answer-inner">
+          Exactly ten questions across four phases:
+          <br><br>
+          <strong>Phase I — Foundations (Q1–2):</strong> What do you know that most people in your field take years to discover?
+          <br><br>
+          <strong>Phase II — Mental Models (Q3–5):</strong> How do you actually think through problems? What frameworks guide your decisions?
+          <br><br>
+          <strong>Phase III — Tacit Wisdom (Q6–8):</strong> What can't be learned from books? What have you absorbed through experience that no one taught you?
+          <br><br>
+          <strong>Phase IV — Legacy (Q9–10):</strong> What do you most want to preserve? What should the next generation carry forward?
+          <br><br>
+          Each question builds on your previous answer. The sequence is intentional — it moves from what you know to how you think to what you've internalized to what you want to leave behind.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggle(this)">
+        <span class="faq-question-text">What happens to my information after I respond?</span>
+        <span class="faq-icon"></span>
+      </button>
+      <div class="faq-answer">
+        <div class="faq-answer-inner">
+          Your responses are stored securely and used exclusively to generate and maintain your knowledge portrait. Your transcript and portrait are linked to your account and are not shared with other users, third parties, or used for any purpose other than your own mentorship sessions.
+          <br><br>
+          <strong>You control access.</strong> Your portrait is only made available to students or mentees you explicitly approve. Nothing is public by default.
+          <br><br>
+          <strong>Your portrait is yours.</strong> You can review it, add to it in future sessions, and request its deletion at any time. Luminary Essence is a tool for your legacy — not a data collection service.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggle(this)">
+        <span class="faq-question-text">Can I do multiple sessions? Will it improve over time?</span>
+        <span class="faq-icon"></span>
+      </button>
+      <div class="faq-answer">
+        <div class="faq-answer-inner">
+          Yes — and it's designed for exactly that. Each session deepens your portrait. The first session captures the essential shape of how you think. Subsequent sessions add texture, nuance, and new dimensions as your thinking evolves or as new questions emerge.
+          <br><br>
+          Think of it less like a one-time interview and more like a journal that compounds. The value grows with every conversation — for you, and for the people learning from you.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question" onclick="toggle(this)">
+        <span class="faq-question-text">What if I'm not sure I have anything worth sharing?</span>
+        <span class="faq-icon"></span>
+      </button>
+      <div class="faq-answer">
+        <div class="faq-answer-inner">
+          This is the most common hesitation — and it's almost always wrong. The knowledge most worth preserving is the knowledge that feels obvious to the person who has it. You've likely stopped noticing how differently you approach problems than someone without your experience.
+          <br><br>
+          Luminary Essence is designed to surface exactly that gap. The questions are calibrated to reveal what you know that you don't know you know. Show up, answer honestly, and trust the process. The portrait will surprise you.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CTA -->
+  <div class="cta">
+    <div class="cta-label">Begin</div>
+    <h2 class="cta-title">Your expertise is irreplaceable.<br>Let's make sure it endures.</h2>
+    <p class="cta-body">Sign in to start your first session. Fifteen minutes. Ten questions. A portrait that lasts.</p>
+    <a href="index.html" class="cta-btn">Begin your session →</a>
+  </div>
+
+</main>
+
+<footer class="footer">
+  ✦ &nbsp; Luminary Essence &nbsp; · &nbsp; Knowledge that endures &nbsp; ✦
+</footer>
+
+<script>
+  function toggle(btn) {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+
+    // Close all
+    document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+
+    // Open clicked if it was closed
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Scroll-triggered reveals
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.faq-item, .value-card').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

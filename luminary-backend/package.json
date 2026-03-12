@@ -1,0 +1,39 @@
+{
+  "name": "luminary-backend",
+  "version": "1.10.0",
+  "description": "Secure backend proxy for the Luminary Essence Interview Engine",
+  "main": "server.js",
+  "engines": {
+    "node": "20.x"
+  },
+  "scripts": {
+    "encrypt-key": "node encrypt-key.js",
+    "create-password": "node create-password-hash.js",
+    "patch": "npm version patch && npm run build",
+    "commit": "npm version patch && npm run build && git add ./package.json ./package-lock.json ./public/index.html && git commit",
+    "build": "VERSION=$(node -p \"require('./package.json').version\") && sed \"s/{{VERSION}}/$VERSION/\" public_templates/index.html >public/index.html",
+    "start": "npm run build_dev && npm run dev",
+    "dev": "LOCAL_DEV=$LOCAL_DEV ENCRYPTION_SECRET=\"$ENCRYPTION_SECRET\" nodemon server.js",
+    "build_dev": "npm version patch && npm run build",
+    "build_release": "",
+    "deploy_web": "npm run release_web",
+    "deploy lambda": "npm run release_lambda",
+    "release_web": "npm version minor && npm run build && /bin/bash -c 'source ./env-functions.sh && log_run update_web_content'",
+    "release_lambda": "/bin/bash -c 'source ./env-functions.sh && log_run update_lambda' && read -p 'continue or crtl+c to exit' x && npm run release_web"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1004.0",
+    "@aws-sdk/lib-dynamodb": "^3.1004.0",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.3",
+    "express-rate-limit": "^7.2.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "serverless-http": "^4.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

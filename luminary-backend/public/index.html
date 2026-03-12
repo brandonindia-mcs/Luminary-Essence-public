@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luminary Essence v1.10.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e17;
+    --paper: #f5f0e8;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --navy: #1a2340;
+    --mist: #8a8fa8;
+    --danger: #c94c4c;
+    --serif: 'Playfair Display', Georgia, serif;
+    --body: 'Crimson Pro', Georgia, serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    color: var(--paper);
+    font-family: var(--body);
+    font-size: 18px;
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(201,168,76,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 90%, rgba(201,76,76,0.06) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.3; pointer-events: none; z-index: 0;
+  }
+
+  .app {
+    position: relative; z-index: 1;
+    max-width: 860px; margin: 0 auto;
+    padding: 0 32px; min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+
+  header {
+    padding: 40px 0 32px;
+    display: flex; align-items: baseline; justify-content: space-between;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .logo {
+    font-family: var(--serif); font-size: 22px;
+    letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase;
+  }
+
+  .logo span {
+    font-style: italic; font-weight: 400; color: var(--paper);
+    font-size: 14px; letter-spacing: 0.08em; margin-left: 16px;
+    opacity: 0.6; font-family: var(--body); text-transform: none;
+  }
+
+  .session-badge {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--mist); letter-spacing: 0.08em; opacity: 0.7;
+  }
+
+  /* ── SHARED FORM STYLES ── */
+  .eyebrow {
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.2em; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 24px;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(36px, 5.5vw, 54px);
+    font-weight: 600; line-height: 1.12;
+    color: var(--paper); margin-bottom: 28px;
+  }
+
+  h1 em { font-style: italic; color: var(--gold-light); }
+
+  .field { display: flex; flex-direction: column; gap: 8px; }
+
+  .field label {
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase;
+  }
+
+  .field input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 4px; color: var(--paper);
+    font-family: var(--body); font-size: 17px;
+    padding: 12px 16px; outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .field input::placeholder { color: var(--mist); opacity: 0.5; }
+  .field input:focus { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+  .field input.error { border-color: rgba(201,76,76,0.7); }
+
+  .field select {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 4px; color: var(--paper);
+    font-family: var(--body); font-size: 17px;
+    padding: 12px 16px; outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field select:focus { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+  .field select option { background: var(--navy); }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--gold); color: var(--ink);
+    border: none; border-radius: 4px;
+    padding: 16px 32px; font-family: var(--serif);
+    font-size: 17px; font-weight: 600;
+    cursor: pointer; letter-spacing: 0.03em;
+    transition: background 0.2s, transform 0.15s;
+    align-self: flex-start; margin-top: 8px;
+    position: relative;
+  }
+
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.6; cursor: default; transform: none; }
+  .btn-primary svg { transition: transform 0.2s; }
+  .btn-primary:hover:not(:disabled) svg { transform: translateX(4px); }
+
+  /* ── LOGIN SCREEN ── */
+  #login-screen {
+    flex: 1; display: flex; flex-direction: column;
+    justify-content: center; padding: 60px 0;
+    animation: fadeUp 0.9s ease 0.1s both;
+  }
+
+  #login-screen.hidden { display: none; }
+
+  .login-form {
+    display: flex; flex-direction: column;
+    gap: 20px; max-width: 400px;
+  }
+
+  .login-desc {
+    font-size: 19px; color: rgba(245,240,232,0.65);
+    max-width: 400px; line-height: 1.8;
+    margin-bottom: 32px; font-weight: 300;
+  }
+
+  .error-banner {
+    display: none;
+    background: rgba(201,76,76,0.12);
+    border: 1px solid rgba(201,76,76,0.35);
+    border-radius: 4px; padding: 12px 16px;
+    font-size: 15px; color: #e8a0a0;
+    font-family: var(--body);
+  }
+
+  .error-banner.visible { display: block; animation: fadeUp 0.3s ease both; }
+
+  /* ── INTRO SCREEN ── */
+  #intro-screen {
+    flex: 1; display: none; flex-direction: column;
+    justify-content: center; padding: 60px 0;
+  }
+
+  #intro-screen.active { display: flex; animation: fadeUp 0.7s ease both; }
+
+  .intro-body {
+    font-size: 20px; color: rgba(245,240,232,0.72);
+    max-width: 580px; line-height: 1.8;
+    margin-bottom: 48px; font-weight: 300;
+  }
+
+  .intro-meta { display: flex; gap: 40px; margin-bottom: 56px; }
+
+  .meta-item { display: flex; flex-direction: column; gap: 4px; }
+  .meta-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; color: var(--mist); text-transform: uppercase; }
+  .meta-value { font-family: var(--serif); font-size: 17px; color: var(--paper); }
+
+  .setup-form { display: flex; flex-direction: column; gap: 20px; max-width: 540px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* ── INTERVIEW SCREEN ── */
+  #interview-screen { display: none; flex: 1; flex-direction: column; padding: 40px 0 0; }
+  #interview-screen.active { display: flex; animation: fadeUp 0.6s ease both; }
+
+  .progress-bar { display: flex; align-items: center; gap: 16px; margin-bottom: 48px; }
+  .progress-track { flex: 1; height: 2px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 2px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+  .progress-text { font-family: var(--mono); font-size: 11px; color: var(--mist); letter-spacing: 0.1em; white-space: nowrap; }
+  .phase-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; }
+
+  .conversation { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding-bottom: 32px; scrollbar-width: thin; scrollbar-color: rgba(201,168,76,0.2) transparent; }
+  .message { padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,0.06); animation: fadeUp 0.5s ease both; }
+  .message:last-child { border-bottom: none; }
+  .message-meta { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 12px; }
+  .message.ai .message-meta { color: var(--gold); }
+  .message.user .message-meta { color: var(--mist); }
+  .message.ai .message-body { color: var(--paper); font-size: 21px; font-style: italic; font-family: var(--serif); font-weight: 400; line-height: 1.75; }
+  .message.user .message-body { color: rgba(245,240,232,0.78); font-family: var(--body); font-size: 19px; line-height: 1.75; font-weight: 300; }
+
+  .typing-indicator { display: flex; gap: 6px; align-items: center; padding: 28px 0; }
+  .typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); opacity: 0.4; animation: pulse 1.4s ease infinite; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  .input-zone { position: sticky; bottom: 0; background: linear-gradient(to top, var(--navy) 85%, transparent); padding: 24px 0 40px; }
+  .input-wrapper { position: relative; border: 1px solid rgba(201,168,76,0.3); border-radius: 6px; background: rgba(255,255,255,0.04); transition: border-color 0.2s, background 0.2s; }
+  .input-wrapper:focus-within { border-color: var(--gold); background: rgba(201,168,76,0.05); }
+  textarea { width: 100%; background: transparent; border: none; color: var(--paper); font-family: var(--body); font-size: 18px; font-weight: 300; line-height: 1.65; padding: 20px 72px 20px 24px; resize: none; outline: none; min-height: 72px; max-height: 200px; overflow-y: auto; }
+  textarea::placeholder { color: var(--mist); opacity: 0.4; }
+  .send-btn { position: absolute; right: 16px; bottom: 16px; width: 40px; height: 40px; border-radius: 4px; background: var(--gold); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s, transform 0.15s; }
+  .send-btn:hover { background: var(--gold-light); transform: scale(1.05); }
+  .send-btn:disabled { opacity: 0.3; cursor: default; transform: none; }
+  .send-btn svg { color: var(--ink); }
+  .input-hint { font-family: var(--mono); font-size: 10px; color: var(--mist); letter-spacing: 0.08em; margin-top: 10px; opacity: 0.5; }
+
+  /* ── SUMMARY SCREEN ── */
+  #summary-screen { display: none; flex: 1; flex-direction: column; padding: 40px 0 60px; }
+  #summary-screen.active { display: flex; animation: fadeUp 0.6s ease both; }
+  .summary-header { margin-bottom: 48px; }
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px; }
+  .insight-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(201,168,76,0.15); border-radius: 6px; padding: 28px; animation: fadeUp 0.5s ease both; }
+  .insight-card:nth-child(1) { animation-delay: 0.1s; }
+  .insight-card:nth-child(2) { animation-delay: 0.2s; }
+  .insight-card:nth-child(3) { animation-delay: 0.3s; }
+  .insight-card:nth-child(4) { animation-delay: 0.4s; }
+  .insight-card.wide { grid-column: 1 / -1; }
+  .card-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--gold); text-transform: uppercase; margin-bottom: 14px; }
+  .card-content { font-size: 17px; line-height: 1.7; color: rgba(245,240,232,0.82); font-weight: 300; }
+  .card-content ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .card-content li::before { content: '—'; color: var(--gold); margin-right: 10px; font-family: var(--serif); }
+
+  .btn-row { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: transparent; color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.4); border-radius: 4px;
+    padding: 14px 28px; font-family: var(--body); font-size: 17px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: rgba(201,168,76,0.08); border-color: var(--gold); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pulse { 0%, 80%, 100% { transform: scale(0.8); opacity: 0.3; } 40% { transform: scale(1.2); opacity: 0.9; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+/* ── PORTRAIT LOADING SCREEN ── */
+  #portrait-loading { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 40px 0; }
+  #portrait-loading.active { display: flex; animation: fadeIn 0.5s ease both; }
+
+  .loading-orb {
+    position: relative; width: 120px; height: 120px; margin-bottom: 48px;
+  }
+  .loading-orb-ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.3);
+    animation: orbExpand 2.4s ease-out infinite;
+  }
+  .loading-orb-ring:nth-child(2) { animation-delay: 0.8s; }
+  .loading-orb-ring:nth-child(3) { animation-delay: 1.6s; }
+  .loading-orb-core {
+    position: absolute; inset: 30px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.25) 0%, rgba(201,168,76,0.05) 70%, transparent 100%);
+    animation: coreBreath 2.4s ease-in-out infinite;
+  }
+  .loading-phrase {
+    font-family: var(--serif); font-size: 22px; font-style: italic;
+    color: var(--paper); opacity: 0.75; letter-spacing: 0.02em;
+    text-align: center; min-height: 32px;
+    animation: fadeIn 0.6s ease both;
+  }
+  .loading-sub {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em;
+    color: var(--gold); text-transform: uppercase; margin-top: 16px;
+    opacity: 0.5;
+  }
+  @keyframes orbExpand {
+    0%   { transform: scale(0.6); opacity: 0.7; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+  @keyframes coreBreath {
+    0%, 100% { transform: scale(0.9); opacity: 0.6; }
+    50%       { transform: scale(1.1); opacity: 1; }
+  }
+
+/* [BEST PRACTICE] Removed duplicate portrait-loading CSS block that was
+     defined identically above. Duplicate rules waste bytes and create
+     maintenance confusion about which copy is authoritative. */
+  
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.2); border-radius: 2px; }
+
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(15,14,23,0.3);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @media (max-width: 600px) {
+    .field-row { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .insight-card.wide { grid-column: 1; }
+    .intro-meta { flex-wrap: wrap; gap: 24px; }
+  }
+
+  /* ── PORTRAIT HISTORY ── */
+  .portrait-history { margin-bottom: 48px; }
+  .portrait-history h2 {
+    font-family: var(--serif); font-size: 22px; color: var(--paper);
+    margin-bottom: 16px; font-weight: 400;
+  }
+  .portrait-list { display: flex; flex-direction: column; gap: 8px; }
+  .portrait-link {
+    display: flex; align-items: center; gap: 16px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 6px; padding: 16px 20px;
+    cursor: pointer; transition: all 0.2s;
+    text-decoration: none; color: var(--paper);
+  }
+  .portrait-link:hover {
+    background: rgba(201,168,76,0.08);
+    border-color: var(--gold);
+  }
+  .portrait-link-domain {
+    font-family: var(--serif); font-size: 17px; color: var(--gold-light);
+  }
+  .portrait-link-date {
+    font-family: var(--mono); font-size: 12px; color: var(--mist);
+    letter-spacing: 0.06em;
+  }
+  .portrait-link-arrow {
+    margin-left: auto; color: var(--gold); opacity: 0.5;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .portrait-link:hover .portrait-link-arrow {
+    opacity: 1; transform: translateX(3px);
+  }
+  .field input:disabled, .field select:disabled {
+    opacity: 0.5; cursor: not-allowed;
+    background: rgba(255,255,255,0.02);
+  }
+  .locked-notice {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--mist); letter-spacing: 0.08em;
+    margin-bottom: 16px; opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo">
+      Luminary Essence<span style="display:block; margin-top:-4px;">Interview Engine</span>
+<!-- FAQ LINK-->
+ <span style="text-align:left; font-family:var(--mono); font-size:11px; letter-spacing:0.08em;">
+  <a href="mentor-faq.html" 
+     style="color:var(--gold); opacity:0.6; text-decoration:none;"
+     onmouseover="this.style.opacity='1'; this.querySelector('.ul').style.textDecoration='none';"
+     onmouseout="this.style.opacity='0.6'; this.querySelector('.ul').style.textDecoration='underline';">
+    <span class="ul" style="text-decoration:underline; text-underline-offset:3px;">Why Luminary Essence?</span>
+  </a>
+ </span>
+    </div>
+<div class="session-badge" id="session-id">SESSION —</div>
+<button id="logout-btn" onclick="handleLogout()"
+  style="display:none; background:transparent; border:1px solid rgba(201,168,76,0.3);
+  border-radius:4px; color:var(--mist); font-family:var(--mono); font-size:11px;
+  letter-spacing:0.08em; padding:6px 14px; cursor:pointer; transition:all 0.2s;"
+  onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'"
+  onmouseout="this.style.borderColor='rgba(201,168,76,0.3)';this.style.color='var(--mist)'">
+  sign out
+</button>
+  </header>
+
+  <!-- ── LOGIN SCREEN ── -->
+  <div id="login-screen">
+    <div class="eyebrow">Secure Access</div>
+<!-- FAQ LINK-->
+ <p style="margin-top:24px; text-align:left; font-family:var(--mono); font-size:11px; letter-spacing:0.08em;">
+  <a href="mentor-faq.html" 
+     style="color:var(--gold); opacity:0.6; text-decoration:none;"
+     onmouseover="this.style.opacity='1'; this.querySelector('.ul').style.textDecoration='none';"
+     onmouseout="this.style.opacity='0.6'; this.querySelector('.ul').style.textDecoration='underline';">
+    <span class="ul" style="text-decoration:underline; text-underline-offset:3px;">Why Luminary Essence?</span>
+    <span style="text-decoration:none;"> →</span>
+  </a>
+</p>
+    <p class="login-desc">Luminary Essence is a living knowledge system — conversations deepen and evolve every session.</p>
+    <h1>Sign in to<br><em>Luminary Essence.</em></h1>
+    <p class="login-desc">This tool is private. Enter your credentials to continue.</p>
+    <form class="login-form" onsubmit="event.preventDefault(); handleLogin();">
+      <div class="error-banner" id="login-error">Invalid username or password.</div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="login-username" placeholder="username" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••••••" autocomplete="current-password" />
+      </div>
+      <button class="btn-primary" id="login-btn" onclick="handleLogin()">
+        <span id="login-btn-text">Sign in</span>
+        <span id="login-spinner" style="display:none"><span class="spinner"></span></span>
+        <svg id="login-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- ── INTRO / SETUP SCREEN ── -->
+  <div id="intro-screen">
+    <div class="eyebrow">Luminary Essence · v1.10.0</div>
+    <p class="intro-body">
+      Luminary Essence is a living knowledge system — one that begins with a conversation, deepens with every session, and evolves through every student interaction, turning individual expertise into an enduring educational force.
+    </p>
+    <h1>Your expertise deserves<br>to <em>outlive the room.</em></h1>
+    <p class="intro-body">
+      A deep, Socratic interview that extracts not just what you know —
+      but how you think. We'll build a living map of your mental models,
+      instincts, and wisdom.
+    </p>
+    <div class="intro-meta">
+      <div class="meta-item"><span class="meta-label">Duration</span><span class="meta-value">15-25 min</span></div>
+      <div class="meta-item"><span class="meta-label">Questions</span><span class="meta-value">8–12 deep</span></div>
+      <div class="meta-item"><span class="meta-label">Output</span><span class="meta-value">Knowledge Portrait</span></div>
+    </div>
+    <div class="portrait-history" id="portrait-history" style="display:none;">
+      <h2>Past Knowledge Portraits</h2>
+      <div class="portrait-list" id="portrait-list"></div>
+    </div>
+    <div class="setup-form">
+<!-- DEV ONLY — hidden in production -->
+<button id="dev-shortcut" 
+  onclick="devShortcut()" 
+  style="display:none; background:rgba(201,168,76,0.15); border:1px dashed rgba(201,168,76,0.4); border-radius:4px; color:var(--gold); font-family:var(--mono); font-size:11px; letter-spacing:0.08em; padding:10px 20px; cursor:pointer; margin-bottom:8px;">
+  ⚡ dev: skip to portrait
+</button>
+      <div class="locked-notice" id="locked-notice" style="display:none;">Profile locked from your first session.</div>
+      <div class="field">
+        <label>Your name</label>
+        <input type="text" id="expert-name" placeholder="Dr. Jane Smith" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Domain / Field</label>
+          <input type="text" id="expert-domain" placeholder="e.g. Neuroscience" />
+        </div>
+        <div class="field">
+          <label>Years of experience</label>
+          <select id="expert-years">
+            <option value="">Select range</option>
+            <option value="5-10">5–10 years</option>
+            <option value="10-20">10–20 years</option>
+            <option value="20-30">20–30 years</option>
+            <option value="30+">30+ years</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>One sentence: what do you most want to pass on?</label>
+        <input type="text" id="expert-legacy" placeholder="e.g. How to think clearly under uncertainty" />
+      </div>
+      <button class="btn-primary" onclick="startInterview()">
+        Begin the interview
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── INTERVIEW SCREEN ── -->
+  <div id="interview-screen">
+    <div class="progress-bar">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="progress-text" id="progress-text">0 / 10</div>
+    </div>
+    <div class="phase-label" id="phase-label">Phase I — Foundations</div>
+    <div class="conversation" id="conversation"></div>
+    <div class="input-zone">
+      <div class="input-wrapper">
+        <textarea id="user-input" placeholder="Take your time. There are no wrong answers…" rows="2"
+          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+      <div class="input-hint">Press Enter to send · Shift+Enter for new line</div>
+  </div>
+  </div>
+
+  <!-- ── SUMMARY SCREEN ── -->
+  <div id="summary-screen">
+    <div class="summary-header">
+      <div class="eyebrow">Interview Complete</div>
+      <h1>Your knowledge<br><em>portrait.</em></h1>
+    </div>
+    <div class="summary-grid" id="summary-grid"></div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="newSession()">↩ New session</button>
+      <button class="btn-secondary" onclick="handleLogout()">⎋ Sign out</button>
+    </div>
+  </div>
+
+</div>
+<script>
+  // Add near the top of your script section
+  const IS_DEV = window.location.hostname === 'localhost' || 
+                window.location.hostname === 'appdev-Essence-hk-development' || 
+                window.location.hostname === '127.0.0.1';
+// Show dev shortcut only on localhost
+  if (IS_DEV) {
+    const btn = document.getElementById('dev-shortcut');
+    if (btn) btn.style.display = 'inline-block';
+  }
+
+  // [SECURITY] HTML-escape utility to prevent XSS. Every user-supplied or API-supplied
+  // string MUST pass through this function before being inserted via innerHTML.
+  // Without this, an attacker (or a crafted AI response) could inject <script> tags
+  // or event handlers that execute arbitrary JavaScript in the user's browser session.
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.appendChild(document.createTextNode(String(str)));
+    return div.innerHTML;
+  }
+
+  function devShortcut() {
+    // Pre-fill expert profile
+    expertInfo = {
+      name  : 'Integration Engineering',
+      domain: 'Software Engineering',
+      years : '10-20',
+      legacy: 'How to think clearly about complex systems',
+    };
+
+    // Inject a minimal fake transcript
+    messages = [
+      { role: 'user',      content: 'Start the interview. My name is Integration Engineering, domain: Software Engineering.' },
+      { role: 'assistant', content: 'What do you know that most engineers take years to discover?' },
+      { role: 'user',      content: 'That simplicity is harder than complexity and always more valuable.' },
+      { role: 'assistant', content: 'That is a profound insight. What mental model do you use when a system becomes too complex?' },
+      { role: 'user',      content: 'I ask: what would this look like if it were easy? That question cuts through most complexity.' },
+      { role: 'assistant', content: 'Beautiful. What tacit wisdom took you the longest to internalize?' },
+      { role: 'user',      content: 'That the humans using the system matter more than the elegance of the system itself.' },
+      { role: 'assistant', content: 'And what do you most want future engineers to carry forward? [INTERVIEW_COMPLETE]' },
+      { role: 'user',      content: 'Build for understanding, not for cleverness.' },
+    ];
+
+    questionCount = 10;
+    showScreen('summary');
+    showSummary();
+  }
+  // ── CONFIG ──────────────────────────────────────────────────
+  const PROXY_BASE_URL = 'http://localhost:3000'; // change to your domain in production
+  // ────────────────────────────────────────────────────────────
+
+  // ── Token management ──
+  // Stored in sessionStorage: clears automatically when the browser tab closes.
+  // Does NOT persist across sessions — user must log in again each visit.
+  const TOKEN_KEY = 'luminary_token';
+
+  function getToken()         { return sessionStorage.getItem(TOKEN_KEY); }
+  function setToken(t)        { sessionStorage.setItem(TOKEN_KEY, t); }
+  function clearToken()       { sessionStorage.removeItem(TOKEN_KEY); }
+
+  // ── State ──
+  let expertInfo = {};
+  let messages   = [];
+  let questionCount = 0;
+  const MAX_QUESTIONS = 10;
+  let isLoading = false;
+  let currentSessionId = null;
+  let expertLocked = false;
+
+  // [SECURITY] Use crypto.getRandomValues() instead of Math.random() for session IDs.
+  // Math.random() is not cryptographically secure — its output is predictable and can
+  // be reverse-engineered, allowing an attacker to guess other users' session IDs.
+  function generateSessionId() {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    // Set version (4) and variant (8/9/a/b) bits per RFC 4122
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    const uuid = `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+    const dt = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    return `${uuid}-${dt}`;
+  }
+
+  currentSessionId = generateSessionId();
+  document.getElementById('session-id').textContent =
+    'SESSION ' + currentSessionId.slice(0, 8).toUpperCase();
+
+  // ── Init: check for existing valid token ──
+  (function init() {
+    const token = getToken();
+    if (token) {
+      refreshToken(token).then(ok => {
+        if (ok) {
+          loadExpertInfo();
+          loadPortraitHistory();
+          showScreen('intro');
+        } else {
+          showScreen('login');
+        }
+      });
+    } else {
+      showScreen('login');
+    }
+  })();
+
+  // ── Load expert info (locked from first session) ──
+  async function loadExpertInfo() {
+    const token = getToken();
+    if (!token) return;
+
+    try {
+      const res = await fetch(`${PROXY_BASE_URL}/api/expert`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      if (data.expert) {
+        expertLocked = true;
+        expertInfo = {
+          name:   data.expert.name,
+          domain: data.expert.domain,
+          years:  data.expert.years,
+          legacy: data.expert.legacy,
+        };
+        // Pre-fill and disable form fields
+        document.getElementById('expert-name').value   = expertInfo.name;
+        document.getElementById('expert-domain').value  = expertInfo.domain;
+        document.getElementById('expert-years').value   = expertInfo.years;
+        document.getElementById('expert-legacy').value  = expertInfo.legacy;
+
+        document.getElementById('expert-name').disabled   = true;
+        document.getElementById('expert-domain').disabled  = true;
+        document.getElementById('expert-years').disabled   = true;
+        document.getElementById('expert-legacy').disabled  = true;
+
+        document.getElementById('locked-notice').style.display = '';
+      }
+    } catch { /* first time user — no expert info yet */ }
+  }
+
+  // ── Load portrait history ──
+  async function loadPortraitHistory() {
+    const token = getToken();
+    if (!token) return;
+
+    try {
+      const res = await fetch(`${PROXY_BASE_URL}/api/portraits`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      if (data.portraits && data.portraits.length > 0) {
+        const listEl = document.getElementById('portrait-list');
+        listEl.innerHTML = '';
+        data.portraits.forEach(p => {
+          const date = new Date(p.createdAt).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'short', day: 'numeric'
+          });
+          const link = document.createElement('a');
+          link.className = 'portrait-link';
+          link.href = '#';
+          link.onclick = (e) => { e.preventDefault(); viewPortrait(p.sessionId); };
+          // [SECURITY] Use escapeHtml() on domain name before inserting via innerHTML.
+          // The domain value comes from the database (originally user-supplied input)
+          // and could contain malicious HTML/JS if not escaped.
+          link.innerHTML = `
+            <span class="portrait-link-domain">${escapeHtml(p.domain)}</span>
+            <span class="portrait-link-date">${escapeHtml(date)}</span>
+            <span class="portrait-link-arrow">→</span>`;
+          listEl.appendChild(link);
+        });
+        document.getElementById('portrait-history').style.display = '';
+      }
+    } catch { /* no history yet */ }
+  }
+
+  // ── View a past portrait ──
+async function viewPortrait(sessionId) {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const res = await fetch(`${PROXY_BASE_URL}/api/portrait/${encodeURIComponent(sessionId)}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+    });
+      if (!res.ok) return;
+    const data = await res.json();
+    if (data.portrait) {
+      expertInfo = {
+        name:   data.portrait.expertName,
+        domain: data.portrait.domain,
+        years:  data.portrait.years,
+        legacy: data.portrait.legacy,
+      };
+      showScreen('summary');
+      document.getElementById('summary-grid').innerHTML =
+        `<p style="font-family:var(--serif); font-style:italic; opacity:0.6; font-size:20px;">
+          Composing your portrait...
+        </p>`;
+      renderSummary(data.portrait.portrait);
+    }
+  } catch { /* failed to load portrait */ }
+}
+
+  async function refreshToken(token) {
+    try {
+      const res = await fetch(`${PROXY_BASE_URL}/api/refresh`, {
+        method : 'POST',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      });
+      if (!res.ok) { clearToken(); return false; }
+      const data = await res.json();
+      setToken(data.token);
+      return true;
+    } catch { clearToken(); return false; }
+  }
+
+  // ── Screen manager ──
+function showScreen(name) {
+  // Show/hide the header logout button based on auth state
+  const logoutBtn = document.getElementById('logout-btn');
+  if (logoutBtn) logoutBtn.style.display = name === 'login' ? 'none' : 'inline-block';
+
+  ['login', 'intro', 'interview', 'summary'].forEach(s => {
+    const el = document.getElementById(`${s}-screen`);
+      if (s === name) {
+        el.classList.add('active');
+        el.style.display = '';
+      } else {
+          el.classList.remove('active');
+          if (s === 'login') el.classList.remove('hidden');
+          if (s !== name)   el.style.display = 'none';
+        }
+  });
+  if (name === 'login') {
+    document.getElementById('login-screen').style.display = '';
+  }
+}
+
+  // ── LOGIN ──
+  async function handleLogin() {
+    const usernameEl = document.getElementById('login-username');
+    const passwordEl = document.getElementById('login-password');
+    const errorEl    = document.getElementById('login-error');
+    const btn        = document.getElementById('login-btn');
+    const btnText    = document.getElementById('login-btn-text');
+    const spinner    = document.getElementById('login-spinner');
+    const arrow      = document.getElementById('login-arrow');
+
+    const username = usernameEl.value.trim();
+    const password = passwordEl.value;
+
+    errorEl.classList.remove('visible');
+    usernameEl.classList.remove('error');
+    passwordEl.classList.remove('error');
+
+    if (!username || !password) {
+      if (!username) usernameEl.classList.add('error');
+      if (!password) passwordEl.classList.add('error');
+      return;
+    }
+
+    // Show loading state
+    btn.disabled   = true;
+    btnText.textContent = 'Signing in';
+    arrow.style.display  = 'none';
+    spinner.style.display = 'inline-block';
+
+    try {
+      const res = await fetch(`${PROXY_BASE_URL}/api/login`, {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify({ username, password }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.token) {
+        setToken(data.token);
+        passwordEl.value = ''; // clear password from DOM immediately
+        loadExpertInfo();
+        loadPortraitHistory();
+        showScreen('intro');
+      } else {
+        const msg = res.status === 429
+          ? 'Too many login attempts. Please wait 15 minutes.'
+          : (data.error || 'Invalid credentials.');
+        errorEl.textContent = msg;
+        errorEl.classList.add('visible');
+        passwordEl.classList.add('error');
+        passwordEl.value = '';
+        passwordEl.focus();
+      }
+    } catch {
+      errorEl.textContent = 'Cannot reach the server. Check your connection.';
+      errorEl.classList.add('visible');
+    } finally {
+      btn.disabled  = false;
+      btnText.textContent  = 'Sign in';
+      arrow.style.display   = '';
+      spinner.style.display = 'none';
+    }
+  }
+
+  function handleLogout() {
+    clearToken();
+    messages = []; expertInfo = {}; questionCount = 0;
+    expertLocked = false;
+    currentSessionId = null;
+    document.getElementById('conversation').innerHTML = '';
+    document.getElementById('login-username').value = '';
+    document.getElementById('login-password').value = '';
+    document.getElementById('login-error').classList.remove('visible');
+
+    // Reset form fields to editable state
+    ['expert-name','expert-domain','expert-legacy'].forEach(id => {
+      const el = document.getElementById(id);
+      el.value = ''; el.disabled = false;
+    });
+    document.getElementById('expert-years').value = '';
+    document.getElementById('expert-years').disabled = false;
+    document.getElementById('locked-notice').style.display = 'none';
+    document.getElementById('portrait-history').style.display = 'none';
+    document.getElementById('portrait-list').innerHTML = '';
+
+    showScreen('login');
+  }
+
+  // ── INTERVIEW SETUP ──
+  function getPhaseLabel(q) {
+    if (q <= 2) return 'Phase I — Foundations';
+    if (q <= 5) return 'Phase II — Mental Models';
+    if (q <= 8) return 'Phase III — Tacit Wisdom';
+    return 'Phase IV — Legacy';
+  }
+
+  function startInterview() {
+    let name, domain, years, legacy;
+
+    if (expertLocked) {
+      // Use the locked values
+      name   = expertInfo.name;
+      domain = expertInfo.domain;
+      years  = expertInfo.years;
+      legacy = expertInfo.legacy;
+    } else {
+      name   = document.getElementById('expert-name').value.trim();
+      domain = document.getElementById('expert-domain').value.trim();
+      years  = document.getElementById('expert-years').value;
+      legacy = document.getElementById('expert-legacy').value.trim();
+
+      if (!name || !domain) {
+        document.getElementById('expert-name').style.borderColor  = name   ? '' : 'rgba(201,76,76,0.6)';
+        document.getElementById('expert-domain').style.borderColor = domain ? '' : 'rgba(201,76,76,0.6)';
+        return;
+      }
+
+      expertInfo = { name, domain, years, legacy };
+
+      // Save expert info for the first time (fire and forget)
+      const token = getToken();
+      if (token) {
+        fetch(`${PROXY_BASE_URL}/api/expert/save`, {
+          method : 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body   : JSON.stringify({ name, domain, years, legacy }),
+        }).catch(() => {});
+      }
+    }
+
+    // Generate a fresh session ID for this interview
+    currentSessionId = generateSessionId();
+    document.getElementById('session-id').textContent =
+      'SESSION ' + currentSessionId.slice(0, 8).toUpperCase();
+
+    showScreen('interview');
+    askFirstQuestion();
+  }
+
+  // ── API calls (all authenticated) ──
+  async function callProxy(msgs) {
+    const token = getToken();
+    if (!token) { handleLogout(); return null; }
+
+    try {
+      const res = await fetch(`${PROXY_BASE_URL}/api/chat`, {
+        method : 'POST',
+        headers: {
+          'Content-Type' : 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          expertInfo: expertInfo,
+          messages  : msgs,
+        }),
+      });
+
+      // Token expired — send back to login
+      if (res.status === 401) {
+        const err = await res.json().catch(() => ({}));
+        if (err.expired) {
+          clearToken();
+          alert('Your session has expired. Please sign in again.');
+          handleLogout();
+        }
+        return null;
+      }
+
+      if (!res.ok) return 'Something went wrong. Please try again.';
+      const data = await res.json();
+      return data.content?.map(b => b.text || '').join('') || null;
+    } catch {
+      return 'Unable to reach the server. Please check your connection.';
+    }
+  }
+
+  async function askFirstQuestion() {
+    messages = []; questionCount = 0; updateProgress();
+    document.getElementById('conversation').innerHTML = '';
+
+    const opening = [{
+      role: 'user',
+      content: `Start the interview. My name is ${expertInfo.name}, domain: ${expertInfo.domain}, experience: ${expertInfo.years || 'extensive'}. Goal: "${expertInfo.legacy}". Begin with your first question.`
+    }];
+
+    showTyping();
+    const response = await callProxy(opening);
+    hideTyping();
+
+    if (response) {
+      questionCount = 1; updateProgress();
+      addMessage('ai', response);
+      messages.push({ role: 'user',      content: opening[0].content });
+      messages.push({ role: 'assistant', content: response });
+    }
+  }
+
+  async function sendMessage() {
+    if (isLoading) return;
+    const input = document.getElementById('user-input');
+    const text  = input.value.trim();
+    if (!text) return;
+
+    input.value = ''; input.style.height = 'auto';
+    document.getElementById('send-btn').disabled = true;
+    addMessage('user', text);
+    messages.push({ role: 'user', content: text });
+
+    showTyping(); isLoading = true;
+    const response = await callProxy(messages);
+    isLoading = false; hideTyping();
+    document.getElementById('send-btn').disabled = false;
+
+    if (response) {
+      if (response.includes('[INTERVIEW_COMPLETE]')) {
+        const clean = response.replace('[INTERVIEW_COMPLETE]', '').trim();
+        if (clean) addMessage('ai', clean);
+        messages.push({ role: 'assistant', content: response });
+        setTimeout(showSummary, 1800);
+      } else {
+        questionCount++; updateProgress();
+        addMessage('ai', response);
+        messages.push({ role: 'assistant', content: response });
+        document.getElementById('phase-label').textContent = getPhaseLabel(questionCount);
+      }
+    }
+  }
+
+  // ── UI helpers ──
+  function addMessage(role, text) {
+    const conv = document.getElementById('conversation');
+    const div  = document.createElement('div');
+    div.className = `message ${role}`;
+    // [SECURITY] CRITICAL FIX — the original code inserted `text` directly into
+    // innerHTML without escaping. This is a stored XSS vulnerability: if the AI
+    // response (or a manipulated API response) contains HTML like
+    // <img onerror="alert(document.cookie)">, it executes in the user's browser.
+    // Both the expert name and message body must be escaped.
+    const safeName = escapeHtml(expertInfo.name || 'You');
+    const safeText = escapeHtml(text);
+    div.innerHTML = `
+      <div class="message-meta">${role === 'ai' ? '✦ Luminary' : '◆ ' + safeName}</div>
+      <div class="message-body">${safeText}</div>`;
+    conv.appendChild(div);
+    div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }
+
+  let typingEl = null;
+  function showTyping() {
+    const conv = document.getElementById('conversation');
+    typingEl = document.createElement('div');
+    typingEl.className = 'typing-indicator';
+    typingEl.innerHTML = `
+      <span style="font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--gold);text-transform:uppercase;margin-right:12px;">✦ Luminary Essence</span>
+      <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>`;
+    conv.appendChild(typingEl);
+    typingEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }
+
+  function hideTyping() { if (typingEl) { typingEl.remove(); typingEl = null; } }
+
+  function updateProgress() {
+    const pct = (questionCount / MAX_QUESTIONS) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-text').textContent = questionCount + ' / ' + MAX_QUESTIONS;
+    document.getElementById('phase-label').textContent = getPhaseLabel(questionCount);
+  }
+
+  function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+  function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 200) + 'px'; }
+
+  // ── Summary ──
+async function showSummary() {
+  showScreen('summary');
+  document.getElementById('summary-grid').innerHTML =
+    `<p style="font-family:var(--serif); font-style:italic; opacity:0.6; font-size:20px;">
+      Composing your portrait...
+    </p>`;
+  const token = getToken();
+  if (!token) return;
+  try {
+    const res = await fetch(`${PROXY_BASE_URL}/api/portrait`, {
+      method : 'POST',
+      headers: {
+        'Content-Type' : 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ messages, expertInfo }),
+    });
+    if (res.status === 401) { handleLogout(); return; }
+    if (!res.ok) { renderSummaryFallback(); return; }
+    const data  = await res.json();
+    const raw   = data.content?.map(b => b.text || '').join('') || '{}';
+    // [SECURITY] Wrap JSON.parse in its own try-catch so a malformed AI response
+    // doesn't crash the entire summary flow. Fallback gracefully instead.
+    let portrait;
+    try {
+      portrait = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    } catch (parseErr) {
+      console.warn('[WARN] Failed to parse portrait JSON:', parseErr.message);
+      renderSummaryFallback();
+      return;
+    }
+    renderSummary(portrait);
+    // Auto-save portrait to DynamoDB
+    fetch(`${PROXY_BASE_URL}/api/portrait/save`, {
+      method : 'POST',
+      headers: {
+        'Content-Type' : 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        sessionId: currentSessionId,
+        expertInfo,
+        portrait,
+        transcript: messages,
+      }),
+    }).catch(() => { /* silent — save is best-effort */ });
+  } catch {
+    renderSummaryFallback();
+  }
+}
+
+  function renderSummary(p) {
+    // [SECURITY] All portrait fields are escaped before insertion. These values
+    // originate from the AI API response and could theoretically contain HTML
+    // if the model is manipulated via prompt injection or a MITM attack.
+    const legacy = escapeHtml(p.legacyStatement || '');
+    const beliefs = (p.coreBeliefs || []).map(b => `<li>${escapeHtml(b)}</li>`).join('');
+    const models = (p.mentalModels || []).map(b => `<li>${escapeHtml(b)}</li>`).join('');
+    const wisdom = (p.tacitWisdom || []).map(b => `<li>${escapeHtml(b)}</li>`).join('');
+    const teaching = escapeHtml(p.teachingInstincts || '');
+
+    document.getElementById('summary-grid').innerHTML = `
+      <div class="insight-card wide">
+        <div class="card-label">Legacy Statement</div>
+        <div class="card-content" style="font-family:var(--serif);font-size:21px;font-style:italic;color:var(--paper);">"${legacy}"</div>
+      </div>
+      <div class="insight-card">
+        <div class="card-label">Core Beliefs</div>
+        <div class="card-content"><ul>${beliefs}</ul></div>
+      </div>
+      <div class="insight-card">
+        <div class="card-label">Mental Models</div>
+        <div class="card-content"><ul>${models}</ul></div>
+      </div>
+      <div class="insight-card">
+        <div class="card-label">Tacit Wisdom</div>
+        <div class="card-content"><ul>${wisdom}</ul></div>
+      </div>
+      <div class="insight-card">
+        <div class="card-label">Teaching Instincts</div>
+        <div class="card-content">${teaching}</div>
+      </div>`;
+  }
+
+  function renderSummaryFallback() {
+    // [SECURITY] Escape the expert name in the fallback message too.
+    document.getElementById('summary-grid').innerHTML = `
+      <div class="insight-card wide">
+        <div class="card-label">Session Complete</div>
+        <div class="card-content">Interview captured. Thank you, ${escapeHtml(expertInfo.name || '')}.</div>
+      </div>`;
+  }
+
+  function newSession() {
+    messages = []; questionCount = 0;
+    currentSessionId = generateSessionId();
+    document.getElementById('conversation').innerHTML = '';
+    document.getElementById('progress-fill').style.width = '0%';
+    document.getElementById('session-id').textContent =
+      'SESSION ' + currentSessionId.slice(0, 8).toUpperCase();
+
+    if (!expertLocked) {
+      expertInfo = {};
+      ['expert-name','expert-domain','expert-legacy'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('expert-years').value = '';
+    }
+
+    loadPortraitHistory();
+    showScreen('intro');
+  }
+
+</script>
+</body>
+</html>
